@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery - Restaurants</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">FoodExpress</a>
+        <ul class="nav-links" id="nav-links"></ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="mb-2">Available Restaurants</h2>
+        <div id="restaurants-grid" class="grid">
+            <!-- Populated by JS -->
+            <p>Loading restaurants...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            checkAuth(); // Ensure user is logged in
+            updateNav();
+
+            try {
+                const response = await fetch('/api/restaurants');
+                const restaurants = await response.json();
+
+                const grid = document.getElementById('restaurants-grid');
+                grid.innerHTML = ''; // Clear loading text
+
+                restaurants.forEach(restaurant => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <img src="https://source.unsplash.com/500x300/?restaurant,food&sig=${restaurant.id}" alt="${restaurant.name}">
+                        <div class="card-content">
+                            <h3 class="card-title">${restaurant.name}</h3>
+                            <p class="card-text">📍 ${restaurant.location}</p>
+                            <a href="menu.html?id=${restaurant.id}&name=${encodeURIComponent(restaurant.name)}" class="btn">View Menu</a>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error fetching restaurants:', error);
+            }
+        });
+    </script>
+</body>
+
+</html>
